@@ -1,4 +1,4 @@
-import DeviceActivity
+﻿import DeviceActivity
 import Foundation
 import ManagedSettings
 
@@ -8,7 +8,7 @@ import ManagedSettings
 /// shared App Group container. A later coordinator must map each event to the
 /// correct target token and apply/remove that target's shield.
 final class DeviceActivityMonitorExtension: DeviceActivityMonitor {
-    private let sharedDefaults = UserDefaults(suiteName: "group.com.example.focusmode")
+    private let sharedDefaults = UserDefaults(suiteName: "group.com.nithishbuild.focusmode")
 
     override func intervalDidStart(for activity: DeviceActivityName) {
         super.intervalDidStart(for: activity)

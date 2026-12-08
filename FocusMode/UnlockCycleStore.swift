@@ -1,4 +1,4 @@
-import Foundation
+﻿import Foundation
 
 /// Persistent state machine for FOCUS MODE's 10-minute wait / 5-minute access rule.
 /// This stores state only; Screen Time extensions must apply/remove the actual shields.
@@ -12,7 +12,7 @@ final class UnlockCycleStore {
     private let decoder = JSONDecoder()
 
     /// Replace with the App Group enabled for the app and all relevant extensions.
-    init(appGroupID: String = "group.com.example.focusmode") {
+    init(appGroupID: String = "group.com.nithishbuild.focusmode") {
         guard let sharedDefaults = UserDefaults(suiteName: appGroupID) else {
             fatalError("Unable to open App Group UserDefaults. Configure the App Group entitlement first.")
         }

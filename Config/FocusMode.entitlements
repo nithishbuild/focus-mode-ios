@@ -2,9 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <!-- Family Controls distribution entitlement must be approved by Apple.
-         This declaration alone does not grant the entitlement. -->
     <key>com.apple.developer.family-controls</key>
     <true/>
+    <key>com.apple.security.application-groups</key>
+    <array>
+        <string>group.com.nithishbuild.focusmode</string>
+    </array>
 </dict>
 </plist>

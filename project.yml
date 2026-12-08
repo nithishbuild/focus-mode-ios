@@ -22,10 +22,14 @@ targets:
       - path: FocusMode
         excludes:
           - "**/README.md"
+          - "FocusModeShieldActionDelegate.swift"
     info:
       path: Config/Info.plist
     entitlements:
       path: Config/FocusMode.entitlements
+    dependencies:
+      - target: FocusModeShieldAction
+      - target: FocusModeDeviceActivityMonitor
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nithishbuild.focusmode
@@ -34,4 +38,47 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         GENERATE_INFOPLIST_FILE: YES
         SUPPORTS_MACCATALYST: NO
+        TARGETED_DEVICE_FAMILY: "1"
+
+  FocusModeShieldAction:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: FocusMode/FocusModeShieldActionDelegate.swift
+      - path: FocusMode/UnlockCycleModels.swift
+      - path: FocusMode/UnlockCycleStore.swift
+    info:
+      path: ShieldAction/Info.plist
+    entitlements:
+      path: Config/ShieldAction.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nithishbuild.focusmode.shieldaction
+        PRODUCT_NAME: FocusModeShieldAction
+        GENERATE_INFOPLIST_FILE: YES
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        TARGETED_DEVICE_FAMILY: "1"
+
+  FocusModeDeviceActivityMonitor:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: DeviceActivityMonitor
+        excludes:
+          - "Info.plist"
+          - "README.md"
+      - path: FocusMode/UnlockCycleModels.swift
+      - path: FocusMode/UnlockCycleStore.swift
+    info:
+      path: DeviceActivityMonitor/Info.plist
+    entitlements:
+      path: Config/DeviceActivity.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nithishbuild.focusmode.deviceactivity
+        PRODUCT_NAME: FocusModeDeviceActivityMonitor
+        GENERATE_INFOPLIST_FILE: YES
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
         TARGETED_DEVICE_FAMILY: "1"
