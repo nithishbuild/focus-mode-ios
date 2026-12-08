@@ -1,0 +1,37 @@
+name: FocusMode
+
+options:
+  bundleIdPrefix: com.nithishbuild
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  FocusMode:
+    type: application
+    platform: iOS
+    sources:
+      - path: FocusMode
+        excludes:
+          - "**/README.md"
+    info:
+      path: Config/Info.plist
+    entitlements:
+      path: Config/FocusMode.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nithishbuild.focusmode
+        PRODUCT_NAME: FOCUS MODE
+        INFOPLIST_KEY_CFBundleDisplayName: FOCUS MODE
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        GENERATE_INFOPLIST_FILE: YES
+        SUPPORTS_MACCATALYST: NO
+        TARGETED_DEVICE_FAMILY: "1"

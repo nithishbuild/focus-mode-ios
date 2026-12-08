@@ -1,0 +1,52 @@
+name: iOS Simulator Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    # GitHub-hosted macOS runners are available for public repositories.
+    # Usage limits and runner availability depend on GitHub's current policy.
+    runs-on: macos-14
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          xcodebuild -version
+          xcode-select -p
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: List schemes
+        run: xcodebuild -list -project FocusMode.xcodeproj
+
+      - name: Build iOS Simulator app
+        run: |
+          xcodebuild \
+            -project FocusMode.xcodeproj \
+            -scheme FocusMode \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Upload simulator app
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FocusMode-iOS-Simulator-Debug
+          path: |
+            ~/Library/Developer/Xcode/DerivedData/**/Build/Products/Debug-iphonesimulator/FOCUS MODE.app
+          if-no-files-found: warn
+          retention-days: 7
