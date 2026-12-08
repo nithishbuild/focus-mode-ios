@@ -11,7 +11,7 @@ jobs:
   build:
     # GitHub-hosted macOS runners are available for public repositories.
     # Usage limits and runner availability depend on GitHub's current policy.
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
