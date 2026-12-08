@@ -3,7 +3,7 @@ import SwiftUI
 struct BlockingView: View {
     @EnvironmentObject private var appState: FocusModeState
     @State private var showingTargetPicker = false
-
+    @State private var showingScreenTimeSetup = false
     private let targets = ["Instagram", "YouTube", "Facebook", "Snapchat", "Reddit", "Games", "Other social media"]
 
     var body: some View {
@@ -65,7 +65,15 @@ struct BlockingView: View {
                             }
                             .buttonStyle(.bordered)
                             .tint(FocusTheme.accent)
-
+                            Button {
+                                showingScreenTimeSetup = true
+                                } label: {
+                                    Label("Set up Apple Screen Time", systemImage: "hourglass")
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 12)
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .tint(FocusTheme.accent)
                             if !appState.selectedTargets.isEmpty {
                                 Text("Selected: \(appState.selectedTargets.sorted().joined(separator: ", "))")
                                     .font(.caption)
@@ -102,7 +110,11 @@ struct BlockingView: View {
                 TargetSelectionView(targets: targets)
                     .environmentObject(appState)
             }
+            .sheet(isPresented: $showingScreenTimeSetup) {
+                ScreenTimeSetupView()
+            }
         }
+
         .preferredColorScheme(.dark)
     }
 
