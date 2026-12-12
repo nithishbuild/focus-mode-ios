@@ -1,64 +1,100 @@
 import SwiftUI
 import FamilyControls
 
-/// Temporary setup screen for testing the native Apple app/category/site picker.
-/// Present this view from the Blocking tab while integrating ScreenTimeManager.
+/// Native Apple Screen Time setup and target-selection test screen.
 struct ScreenTimeSetupView: View {
+    @Environment(\.dismiss) private var dismiss
     @StateObject private var screenTime = ScreenTimeManager()
     @State private var showingPicker = false
+
+    private var hasSelection: Bool {
+        !screenTime.selection.applicationTokens.isEmpty ||
+        !screenTime.selection.categoryTokens.isEmpty ||
+        !screenTime.selection.webDomainTokens.isEmpty
+    }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section("Screen Time permission") {
                     LabeledContent("Status", value: statusText)
+
                     Button("Request Screen Time Access") {
-                        Task { await screenTime.requestAuthorization() }
+                        Task {
+                            await screenTime.requestAuthorization()
+                        }
                     }
                     .disabled(screenTime.authorizationStatus == .approved)
                 }
 
-                Section("Targets") {
-                    Button("Apply shields") {
+                Section("Choose what to block") {
+                    Button {
+                        showingPicker = true
+                    } label: {
+                        Label("Choose Apps, Websites & Categories",
+                              systemImage: "square.grid.2x2")
+                    }
+                    .disabled(screenTime.authorizationStatus != .approved)
+
+                    LabeledContent(
+                        "Apps selected",
+                        value: "\(screenTime.selection.applicationTokens.count)"
+                    )
+                    LabeledContent(
+                        "Categories selected",
+                        value: "\(screenTime.selection.categoryTokens.count)"
+                    )
+                    LabeledContent(
+                        "Websites selected",
+                        value: "\(screenTime.selection.webDomainTokens.count)"
+                    )
+
+                    Button("Apply Shields") {
                         screenTime.applyBlocking()
                     }
                     .disabled(
                         screenTime.authorizationStatus != .approved ||
-                        (
-                            screenTime.selection.applicationTokens.isEmpty &&
-                             screenTime.selection.categoryTokens.isEmpty &&
-                            screenTime.selection.webDomainTokens.isEmpty
-                        )
+                        !hasSelection
                     )
-                    .disabled(screenTime.authorizationStatus != .approved)
 
-                    LabeledContent("Apps", value: "\(screenTime.selection.applicationTokens.count)")
-                    LabeledContent("Categories", value: "\(screenTime.selection.categoryTokens.count)")
-                    LabeledContent("Websites", value: "\(screenTime.selection.webDomainTokens.count)")
-                }
-
-                Section("Blocking test") {
-                    Button("Apply shields") {
-                        screenTime.applyBlocking()
-                    }
-                    .disabled(screenTime.authorizationStatus != .approved)
-
-                    Button("Clear focus shields", role: .destructive) {
+                    Button("Clear Focus Shields", role: .destructive) {
                         screenTime.clearFocusBlocking()
                     }
+                    .disabled(!screenTime.isBlockingApplied)
 
-                    LabeledContent("State", value: screenTime.isBlockingApplied ? "Applied" : "Not applied")
+                    LabeledContent(
+                        "Blocking status",
+                        value: screenTime.isBlockingApplied ? "Applied" : "Not applied"
+                    )
+                }
+
+                Section {
+                    Text("This test applies Apple Screen Time shields to the selected apps, categories and websites. It does not yet implement schedules or the 10-minute delayed-unlock system.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
 
                 if let error = screenTime.lastError {
                     Section("Message") {
-                        Text(error).foregroundStyle(.red)
+                        Text(error)
+                            .foregroundStyle(.red)
                     }
                 }
             }
             .navigationTitle("Screen Time Setup")
-            .familyActivityPicker(isPresented: $showingPicker, selection: $screenTime.selection)
-            .onAppear { screenTime.refreshAuthorizationStatus() }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+            .familyActivityPicker(
+                isPresented: $showingPicker,
+                selection: $screenTime.selection
+            )
+            .onAppear {
+                screenTime.refreshAuthorizationStatus()
+            }
         }
     }
 
