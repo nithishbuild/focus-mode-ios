@@ -1,3 +1,4 @@
+
 name: iOS Simulator Build
 
 on:
@@ -9,9 +10,8 @@ on:
 
 jobs:
   build:
-    # GitHub-hosted macOS runners are available for public repositories.
-    # Usage limits and runner availability depend on GitHub's current policy.
     runs-on: macos-15-intel
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -38,15 +38,38 @@ jobs:
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -configuration Debug \
+            -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO \
             build
+
+      - name: Verify embedded Screen Time extensions
+        run: |
+          APP="build/DerivedData/Build/Products/Debug-iphonesimulator/FOCUS MODE.app"
+          PLUGINS="$APP/PlugIns"
+
+          test -d "$APP" || {
+            echo "ERROR: Main app bundle not found"
+            exit 1
+          }
+
+          test -d "$PLUGINS/FocusModeShieldAction.appex" || {
+            echo "ERROR: Shield Action extension is missing"
+            exit 1
+          }
+
+          test -d "$PLUGINS/FocusModeDeviceActivityMonitor.appex" || {
+            echo "ERROR: Device Activity extension is missing"
+            exit 1
+          }
+
+          echo "SUCCESS: Both extensions are embedded."
+          ls -la "$PLUGINS"
 
       - name: Upload simulator app
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: FocusMode-iOS-Simulator-Debug
-          path: |
-            ~/Library/Developer/Xcode/DerivedData/**/Build/Products/Debug-iphonesimulator/FOCUS MODE.app
-          if-no-files-found: warn
+          path: build/DerivedData/Build/Products/Debug-iphonesimulator/FOCUS MODE.app
+          if-no-files-found: error
           retention-days: 7
