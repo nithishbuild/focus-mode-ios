@@ -69,7 +69,7 @@ struct BlockingView: View {
                             Text("Apple selection: \\(screenTime.selection.applicationTokens.count) apps, \\(screenTime.selection.categoryTokens.count) categories, \\(screenTime.selection.webDomainTokens.count) websites")
                                 .font(.caption).foregroundStyle(FocusTheme.muted)
                             if !appState.selectedTargets.isEmpty {
-                                Text("Demo labels: \\(appState.selectedTargets.sorted().joined(separator: ", "))")
+                                Text("Demo labels: \(appState.selectedTargets.sorted().joined(separator: ", "))")
                                     .font(.caption2).foregroundStyle(FocusTheme.muted)
                             }
                         }
